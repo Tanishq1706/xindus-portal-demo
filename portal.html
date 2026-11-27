@@ -3120,6 +3120,174 @@ img,svg,video,canvas{max-width:100%}
 @media(prefers-reduced-motion:reduce){.xindus-peak-fallback-card{scroll-behavior:auto}}
 </style>
 
+<!-- Analytics & Reports: built-in renderer (works without assets/react-effects) -->
+<style id="xindus-analytics-builtin-css">
+.xab{display:grid;gap:16px;min-width:0;padding:4px 2px 24px}
+.xab-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;justify-content:space-between;margin-bottom:2px}
+.xab-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--purple)}
+.xab-head h2{margin:4px 0 6px;font-size:30px;line-height:1.1;color:var(--ink);letter-spacing:-.02em}
+.xab-head p{margin:0;color:var(--muted);font-size:13.5px}
+.xab-actions{display:flex;gap:10px;flex-wrap:wrap}
+.xab-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.xab-big,.xab-card,.xab-mini{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-width:0}
+.xab-big{padding:22px 22px 20px;position:relative}
+.xab-big small{display:block;font-size:13px;font-weight:700;color:var(--ink-2)}
+.xab-big b{display:block;margin:20px 0 6px;font-size:36px;line-height:1.05;color:var(--ink);letter-spacing:-.025em}
+.xab-big b.sm{font-size:30px}
+.xab-big span.foot{font-size:12px;color:var(--muted)}
+.xab-ico{position:absolute;right:18px;top:18px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.xab-ico.purple{background:var(--purple-bg);color:var(--purple)}.xab-ico.green{background:var(--green-bg);color:var(--green)}
+.xab-ico.blue{background:var(--blue-bg);color:var(--blue)}.xab-ico.amber{background:var(--amber-bg);color:var(--amber)}
+.xab-mini-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.xab-mini{padding:18px 20px}
+.xab-mini small{display:block;font-size:12px;color:var(--muted)}
+.xab-mini b{display:block;margin-top:12px;font-size:26px;color:var(--ink)}
+.xab-card{padding:22px 24px}
+.xab-card h3{margin:0;font-size:17px;color:var(--ink);letter-spacing:-.01em}
+.xab-card .sub{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.xab-card-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.xab-ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.xab-pill{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
+.xab-pill.on{background:var(--purple-bg);color:var(--purple)}
+.xab-ctrl select{height:42px;min-width:140px;padding:0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.xab-chart{width:100%;height:auto;display:block;overflow:visible}
+.xab-chart text{fill:var(--muted);font-size:11px}
+.xab-chart circle{outline:none}.xab-chart circle:focus{stroke:var(--ink);stroke-width:2}
+.xab-legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
+.xab-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.xab-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.xab-donut{display:flex;align-items:center;gap:22px;margin:16px 0 14px}
+.xab-donut svg{flex:none}
+.xab-donut b{display:block;font-size:14px;color:var(--ink)}.xab-donut span{font-size:12px;color:var(--muted)}
+.xab-stat{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.xab-stat b{color:var(--ink)}
+.xab-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-top:16px}
+.xab-row .code{font-size:12px;color:var(--muted);grid-row:span 2}
+.xab-row .nm{font-size:13px;font-weight:700;color:var(--ink)}.xab-row .val{font-size:12px;color:var(--muted);grid-row:span 2}
+.xab-track{height:7px;border-radius:99px;background:var(--brand-soft);overflow:hidden;grid-column:2}
+.xab-track i{display:block;height:100%;border-radius:99px}
+.xab-srow{margin-top:16px}.xab-srow .l{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.xab-srow .l span{font-weight:500;color:var(--muted);font-size:12px}
+.xab-srow .xab-track{grid-column:auto}
+.xab-empty{color:var(--muted);font-size:13px;padding:22px 0;text-align:center}
+@media(max-width:1100px){.xab-top{grid-template-columns:repeat(2,minmax(0,1fr))}.xab-mini-row{grid-template-columns:repeat(3,minmax(0,1fr))}.xab-two{grid-template-columns:1fr}}
+@media(max-width:560px){.xab-top,.xab-mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}.xab-head h2{font-size:24px}.xab-donut{flex-direction:column;align-items:flex-start}}
+</style>
+<script id="xindus-analytics-builtin">
+(function(){
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ic=(n,s)=>typeof icon==='function'?icon(n,s):'';
+  const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+  const opts=(list,cur)=>list.map(o=>{const v=typeof o==='string'?o:o.value,l=typeof o==='string'?o:o.label;return `<option value="${E(v)}" ${v===cur?'selected':''}>${E(l)}</option>`}).join('');
+
+  function lineChart(b){
+    if(!b.length)return '<div class="xab-empty">No shipments in this period.</div>';
+    const W=900,H=300,L=44,Bm=34,T=14,R=24,pw=W-L-R,ph=H-T-Bm;
+    const max=Math.max(1,...b.map(x=>Math.max(x.bookings,x.delivered)));
+    const step=Math.max(1,Math.ceil(max/4)),top=step*Math.ceil(max/step);
+    const X=i=>L+(b.length===1?pw/2:pw*i/(b.length-1)),Y=v=>T+ph-(v/top)*ph;
+    let g='<defs><linearGradient id="xabfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8692b" stop-opacity=".22"/><stop offset="1" stop-color="#e8692b" stop-opacity="0"/></linearGradient></defs>';
+    for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 5"/><text x="${L-10}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+    const pts=k=>b.map((x,i)=>`${X(i)},${Y(x[k])}`).join(' ');
+    g+=`<polygon points="${X(0)},${Y(0)} ${pts('bookings')} ${X(b.length-1)},${Y(0)}" fill="url(#xabfill)"/>`;
+    g+=`<polyline points="${pts('delivered')}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/>`;
+    g+=`<polyline points="${pts('bookings')}" fill="none" stroke="#e8692b" stroke-width="3.5" stroke-linejoin="round"/>`;
+    const every=Math.ceil(b.length/6);
+    b.forEach((x,i)=>{
+      g+=`<circle cx="${X(i)}" cy="${Y(x.delivered)}" r="4.5" fill="#94a3b8" tabindex="0"><title>${E(x.label)} · ${x.delivered} delivered</title></circle>`;
+      g+=`<circle cx="${X(i)}" cy="${Y(x.bookings)}" r="4.5" fill="#e8692b" tabindex="0"><title>${E(x.label)} · ${x.bookings} booked</title></circle>`;
+      if(i%every===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${E(x.label)}</text>`;
+    });
+    return `<svg class="xab-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bookings compared with delivered consignments">${g}</svg>`;
+  }
+
+  function spendChart(rows){
+    if(!rows.length)return '<div class="xab-empty">No invoices yet.</div>';
+    const W=560,H=250,L=48,Bm=40,T=14,R=10,pw=W-L-R,ph=H-T-Bm;
+    const max=Math.max(...rows.map(r=>r.amount)),step=Math.pow(10,Math.floor(Math.log10(max)))/2*(max/Math.pow(10,Math.floor(Math.log10(max)))>5?2:1),top=Math.ceil(max/step)*step;
+    const gw=pw/rows.length,bw=Math.min(54,gw*.55);
+    let g='';
+    for(let v=0;v<=top+1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${T+ph-v/top*ph}" y2="${T+ph-v/top*ph}" stroke="var(--line)" stroke-dasharray="3 5"/><text x="${L-8}" y="${T+ph-v/top*ph+4}" text-anchor="end">${v===0?'0':v>=100000?(v/100000).toFixed(v%100000?1:0)+'L':(v/1000)+'k'}</text>`;
+    rows.forEach((r,i)=>{
+      const cx=L+gw*i+gw/2,h=r.amount/top*ph,paid=r.status==='Paid';
+      g+=`<rect x="${cx-bw/2}" y="${T+ph-h}" width="${bw}" height="${h}" rx="8" fill="${paid?'#1b67a9':'#e8692b'}" tabindex="0"><title>${E(r.period)} · ${inr(r.amount)} · ${E(r.status)}</title></rect>`;
+      g+=`<text x="${cx}" y="${T+ph-h-7}" text-anchor="middle" style="fill:var(--ink-2);font-weight:700">${(r.amount/1000).toFixed(0)}k</text>`;
+      g+=`<text x="${cx}" y="${H-16}" text-anchor="middle">${E(r.short)}</text>`;
+    });
+    return `<svg class="xab-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly shipping spend">${g}</svg>`;
+  }
+
+  function render(host){
+    let p;try{p=JSON.parse(host.getAttribute('data-analytics')||'{}')}catch(e){p=null}
+    if(!p||!p.metrics){host.innerHTML='<div class="xab-card"><div class="xab-empty">Analytics data is unavailable right now.</div></div>';return}
+    const m=p.metrics,pct=m.onTimePct==null?'—':m.onTimePct+'%',tr=m.avgTransit==null?'—':m.avgTransit+' days';
+    // Shipping expenses: weekly invoices from the Finance data
+    let inv=[];try{inv=(financeSample.invoices||[]).slice().reverse().map(i=>({period:i.period,short:String(i.period).replace(/ 2026/g,'').replace('–','–'),amount:i.amount,status:i.status}))}catch(e){}
+    const spendTotal=inv.reduce((a,b)=>a+b.amount,0),spendAvg=inv.length?Math.round(spendTotal/inv.length):0;
+    const paid=inv.filter(i=>i.status==='Paid').reduce((a,b)=>a+b.amount,0),due=spendTotal-paid;
+    const mini=(l,v)=>`<div class="xab-mini"><small>${l}</small><b>${v}</b></div>`;
+    const pctNum=m.onTimePct==null?0:m.onTimePct,R=56,C=2*Math.PI*R;
+    const grad=['linear-gradient(90deg,#8b7bd8,#1b67a9)'];
+    const svcCol=['#e8692b','#7b9bb8','#1f8a63','#a3b3a8','#c4a35a','#8b7bd8'];
+    host.innerHTML=`<div class="xab">
+      <div class="xab-head"><div><div class="xab-eyebrow">Xindus Trade Networks</div><h2>Analytics & Reports</h2><p>Your shipping performance, destinations and spend at a glance.</p></div>
+        <div class="xab-actions"><button class="btn" data-action="export-analytics">${ic('download',13)} Export CSV</button><button class="btn primary" data-action="download-shipping-report">${ic('file',13)} Download Excel report</button></div></div>
+
+      <div class="xab-top">
+        <div class="xab-big"><small>Shipments booked</small><span class="xab-ico purple">${ic('package',18)}</span><b>${m.total}</b><span class="foot">${E(p.range)} · ${E(p.service)}</span></div>
+        <div class="xab-big"><small>On-time delivery</small><span class="xab-ico green">${ic('check',18)}</span><b>${pct}</b><span class="foot">${m.onTime} on-time of ${m.delivered} delivered records</span></div>
+        <div class="xab-big"><small>Average transit time</small><span class="xab-ico blue">${ic('clock',18)}</span><b>${tr}</b><span class="foot">Calculated where booking and delivery dates exist</span></div>
+        <div class="xab-big"><small>Shipping spend</small><span class="xab-ico amber">${ic('wallet',18)}</span><b class="${spendTotal>9999999?'sm':''}">${inv.length?inr(spendTotal):'—'}</b><span class="foot">Last ${inv.length} weekly invoices · sample data</span></div>
+      </div>
+
+      <div class="xab-mini-row">${mini('Total',m.total)}${mini('Delivered',m.delivered)}${mini('Pending',m.pending)}${mini('At Risk',m.atRisk)}${mini('Lost',m.lost)}</div>
+
+      <section class="xab-card">
+        <div class="xab-card-head"><div><h3>Shipment activity</h3><p class="sub">Bookings compared with delivered consignments</p></div>
+          <div class="xab-ctrl">${(p.ranges||[]).map(r=>`<button class="xab-pill ${r===p.range?'on':''}" data-xab-range="${E(r)}">${E(r)}</button>`).join('')}
+            <select data-xab="service" aria-label="Service">${opts(p.serviceOptions||[],p.service)}</select>
+            <select data-xab="country" aria-label="Destination country">${opts(p.countryOptions||[],p.country)}</select></div></div>
+        ${lineChart(p.buckets||[])}
+        <div class="xab-legend"><span><i style="background:#e8692b"></i>Bookings &nbsp; <i style="background:#94a3b8"></i>Delivered</span><span>Hover or focus any chart point for exact values</span></div>
+      </section>
+
+      <div class="xab-two">
+        <section class="xab-card"><h3>Delivery reliability</h3><p class="sub">Calculated from shipments with delivery and ETA dates</p>
+          <div class="xab-donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--brand-soft)" stroke-width="14"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="#1f8a63" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pctNum/100} ${C}" transform="rotate(-90 66 66)"/><text x="66" y="73" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${pct}</text></svg>
+            <div><b>On-time performance</b><span>${m.delivered} delivered records have date context in this filter.</span></div></div>
+          <div class="xab-stat"><span>On time</span><b>${m.onTime}</b></div><div class="xab-stat"><span>Later than ETA</span><b>${m.late}</b></div><div class="xab-stat"><span>Delivered records</span><b>${m.delivered}</b></div></section>
+
+        <section class="xab-card"><h3>Shipping expenses</h3><p class="sub">Weekly invoice totals · average ${inr(spendAvg)} per week</p>
+          ${spendChart(inv)}
+          <div class="xab-legend"><span><i style="background:#1b67a9"></i>Paid ${inr(paid)} &nbsp; <i style="background:#e8692b"></i>Due ${inr(due)}</span><span>Account level · sample data</span></div></section>
+      </div>
+
+      <div class="xab-two">
+        <section class="xab-card"><h3>Top destination markets</h3><p class="sub">Shipment volume in the selected period and service</p>
+          ${(p.destinations||[]).slice(0,5).map(d=>`<div class="xab-row"><span class="code">${E(d.key)}</span><span class="nm">${E(d.name)}</span><span class="val">${d.count}</span><div class="xab-track"><i style="width:${Math.max(6,d.share)}%;background:${grad[0]}"></i></div></div>`).join('')||'<div class="xab-empty">No destinations in this selection.</div>'}</section>
+        <section class="xab-card"><h3>Service mix</h3><p class="sub">Booking share by service in the selected period</p>
+          ${(p.services||[]).map((s,i)=>`<div class="xab-srow"><div class="l">${E(s.name)}<span>${s.count} · ${s.share}%</span></div><div class="xab-track"><i style="width:${Math.max(4,s.share)}%;background:${svcCol[i%svcCol.length]}"></i></div></div>`).join('')||'<div class="xab-empty">No services in this selection.</div>'}</section>
+      </div>
+    </div>`;
+    host.setAttribute('data-xab-ready','1');
+  }
+
+  function mountAll(){document.querySelectorAll('[data-xindus-glassy-analytics]:not([data-xab-ready])').forEach(h=>{if(!h.children.length)render(h)})}
+  const apply=()=>{try{persist()}catch(_){}renderPage()};
+  document.addEventListener('change',e=>{
+    const k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-xab');if(!k)return;
+    if(k==='service')state.analyticsService=e.target.value;if(k==='country')state.analyticsCountry=e.target.value;apply();
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-xab-range]');if(!b)return;
+    state.analyticsRange=b.getAttribute('data-xab-range');apply();
+  });
+  new MutationObserver(()=>{if(document.querySelector('[data-xindus-glassy-analytics]:not([data-xab-ready])'))setTimeout(mountAll,250)})
+    .observe(document.body,{childList:true,subtree:true});
+  setTimeout(mountAll,400);
+})();
+</script>
+
 </body>
 </html>
 
