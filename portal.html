@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- speed hints only (no visual change) -->
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/react@19.3.1">
+<link rel="modulepreload" href="https://esm.sh/react@19.3.1/jsx-runtime">
+<link rel="modulepreload" href="https://esm.sh/react-dom@19.3.1/client?external=react">
+<link rel="modulepreload" href="https://esm.sh/clsx@2.1.1">
+<link rel="modulepreload" href="https://esm.sh/tailwind-merge@3.7.0">
+<link rel="modulepreload" href="assets/react-effects/src/portal-effects.js">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f8fa">
@@ -1005,8 +1014,8 @@ function renderOverview(){
  const attentionMarkup=attentionItems.length?attentionItems.map(e=>{
   const isWeight=/weight/i.test(e.title),isCustoms=/customs|document/i.test(e.title),isAddress=/address/i.test(e.title);
   const glyph=isWeight?'scale':isCustoms?'file':isAddress?'pin':'alert';
-  const route=isWeight?`data-action="review-weight-approval"`:isCustoms?`data-action="help-route" data-id="Exceptions & Approvals" data-value="HTS Approval"`:`data-action="exception-details" data-id="${esc(e.id)}"`;
-  const cta=isWeight?'Review weight options':isCustoms?'Review customs details':'View next step';
+  const route=isWeight?`data-action="goto-action-center" data-value="Weight Discrepancy"`:isCustoms?`data-action="goto-action-center" data-value="HTS Approval"`:`data-action="exception-details" data-id="${esc(e.id)}"`;
+  const cta=isWeight?'Approve weight difference':isCustoms?'Approve updated HTS code':'View next step';
   const tag=e.status==='Pending approval'?'Approval pending':'Action needed';
   return `<article class="attention-item"><div class="attention-item-top"><span class="attention-type">${tag}</span><span class="attention-shipment">${esc(e.shipment)}</span></div><div class="attention-item-main"><span class="attention-ico ${isWeight?'amber':isCustoms?'blue':'slate'}">${icon(glyph,17)}</span><div class="attention-copy"><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p></div></div><div class="attention-item-foot"><span class="attention-age">${esc(e.time||'Awaiting review')}</span><button class="attention-cta" ${route}>${cta} ${icon('arrow',12)}</button></div></article>`;
  }).join(''):`<div class="attention-caught-up">${icon('check',18)}<div><b>You're all caught up</b><span>No customer actions are waiting for review in this service filter.</span></div></div>`;
@@ -2176,7 +2185,7 @@ new MutationObserver(function(){applyTheme();draw(performance.now())}).observe(d
     const approved=state.claims?.find(c=>c.status==='Approved');
     if(approved)extras.push(`<article class="attention-extra"><div class="attention-extra-title">Claim approved · ${esc(approved.id)}</div><p>${esc(approved.shipment)} · ${esc(approved.reason)}. Review the claim's next settlement update.</p><button class="btn sm" data-nav="Returns & Claims">View approved claim</button></article>`);
     const reship=state.shipments.find(s=>s.id==='XDS-1039');
-    if(reship)extras.push(`<article class="attention-extra"><div class="attention-extra-title">Reship or discard · ${esc(reship.id)}</div><p>Compare the reship and discard paths. An itemised live quote is required before confirming either decision.</p><button class="btn sm" data-action="goto-reship">Review options</button></article>`);
+    if(reship)extras.push(`<article class="attention-extra"><div class="attention-extra-title">Reship or discard · ${esc(reship.id)}</div><p>Decide within 7 days: reship or discard. An itemised live quote is required before confirming either decision.</p><button class="btn sm" data-action="goto-reship">Reship or discard</button></article>`);
     state.shipments.forEach(sh=>{
       const raw=sh.originHubReceivedAt||sh.hubHoldSince;
       if(!raw)return;
@@ -3288,6 +3297,332 @@ img,svg,video,canvas{max-width:100%}
 })();
 </script>
 
+
+<style id="xindus-agreed-ui">
+/* ===== Agreed UI layer: overview tone, action tiles, analytics tiles, animated charts, nav toggle ===== */
+/* Overview: softer, less white; lighter text weight */
+body:not([data-theme="dark"]) .page{background:linear-gradient(180deg,#eef1f7 0%,#e9edf5 100%)}
+body:not([data-theme="dark"]) .overview-metrics-shell{background:linear-gradient(180deg,#eef2f9,#e8edf6);border-color:#dde4f0}
+body:not([data-theme="dark"]) .overview-stats-grid .stat-card{background:linear-gradient(180deg,#fbfcfe,#f3f6fb);border-color:#e1e7f1}
+body:not([data-theme="dark"]) .attention-panel{background:linear-gradient(180deg,#fbfcfe,#f4f6fb)}
+body:not([data-theme="dark"]) .attention-item,body:not([data-theme="dark"]) .attention-extra{background:linear-gradient(180deg,#fcfdff,#f5f7fb);border-color:#e2e8f2}
+body:not([data-theme="dark"]) .chart-card,body:not([data-theme="dark"]) .dashboard-bottom .panel{background:linear-gradient(180deg,#fbfcfe,#f4f6fb);border-color:#e1e7f1}
+.overview-stats-grid .stat-value{font-weight:650;color:var(--ink)}
+.overview-stats-grid .stat-label{font-weight:600}
+.attention-heading-copy h2,.attention-item h3,.attention-extra-title,.chart-card .card-title,.dashboard-bottom .card-title{font-weight:650}
+.attention-type,.attention-shipment{font-weight:650}
+/* Action tiles: each tile ends in a real button */
+.attention-item,.attention-extra{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.attention-item:hover,.attention-extra:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,49,77,.12)}
+.attention-cta{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid #bcd3ea;border-radius:10px;background:#eaf2fb;color:#1b5f9e;font-weight:700;transition:background .18s,transform .18s,box-shadow .18s}
+.attention-cta:hover{background:#1b67a9;border-color:#1b67a9;color:#fff;box-shadow:0 6px 14px rgba(27,103,169,.28)}
+/* Analytics: smaller tiles, upper row larger than lower row, floating clickable tiles */
+.xab{gap:12px}
+.xab-top{gap:12px}.xab-mini-row{gap:10px}
+.xab-big{padding:14px 16px 13px;border-radius:16px}
+.xab-big small{font-size:12px;padding-right:38px}
+.xab-big b{margin:9px 0 3px;font-size:26px}
+.xab-big .foot{font-size:11.5px}
+.xab-ico{right:12px;top:12px;width:32px;height:32px;border-radius:10px}
+.xab-mini{padding:9px 13px;border-radius:13px}
+.xab-mini small{font-size:11px}
+.xab-mini b{font-size:18px}
+.xab-big,.xab-mini{cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.xab-big:hover,.xab-mini:hover,.xab-big:focus-visible,.xab-mini:focus-visible{transform:translateY(-4px);box-shadow:0 14px 28px rgba(31,49,77,.14);border-color:#c9d6e8;outline:none}
+.xab-big:active,.xab-mini:active{transform:translateY(-1px)}
+/* Charts: draw in from zero, then keep floating */
+.xab-track i{transform-origin:left center}
+.xab-chart rect,.performance-chart rect{transform-box:fill-box;transform-origin:50% 100%}
+/* Navigation toggle on every screen size */
+.mobile-menu{display:grid!important;place-items:center}
+@media(min-width:901px){
+  .sidebar{transition:transform .28s cubic-bezier(.4,0,.2,1)}
+  .main{transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+  body.nav-collapsed .sidebar{transform:translateX(-102%)}
+  body.nav-collapsed .main{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.attention-item,.attention-extra,.xab-big,.xab-mini,.sidebar,.main{transition:none}}
+</style>
+<script id="xindus-agreed-ui-js">
+(function(){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS='http://www.w3.org/2000/svg';
+  /* ---- navigation toggle (desktop collapses, mobile opens drawer) ---- */
+  const btn=document.getElementById('mobileMenu');
+  if(btn){
+    const b=btn.cloneNode(true);btn.replaceWith(b);
+    const sb=document.getElementById('sidebar'),sc=document.getElementById('navScrim');
+    try{if(localStorage.getItem('xosNavCollapsed')==='1')document.body.classList.add('nav-collapsed')}catch(e){}
+    const sync=()=>b.setAttribute('aria-expanded',window.innerWidth>900?String(!document.body.classList.contains('nav-collapsed')):String(sb.classList.contains('open')));
+    b.setAttribute('aria-label','Toggle navigation');sync();
+    b.addEventListener('click',()=>{
+      if(window.innerWidth>900){const c=document.body.classList.toggle('nav-collapsed');try{localStorage.setItem('xosNavCollapsed',c?'1':'0')}catch(e){}}
+      else{const o=sb.classList.toggle('open');sc.classList.toggle('show',o)}
+      sync();
+    });
+    window.addEventListener('resize',sync,{passive:true});
+  }
+  /* ---- clickable analytics tiles ---- */
+  const goOrders=f=>{try{state.shipmentFilter=f}catch(e){}setPage('Orders & Shipments')};
+  const MAP={'Shipments booked':()=>goOrders('All'),'On-time delivery':()=>goOrders('Delivered'),'Average transit time':()=>goOrders('Delivered'),'Shipping spend':()=>setPage('Finance & Billing'),
+    'Total':()=>goOrders('All'),'Delivered':()=>goOrders('Delivered'),'Pending':()=>goOrders('All'),'At Risk':()=>goOrders('Exception'),'Lost':()=>setPage('Returns & Claims')};
+  const tileFn=t=>{const l=(t.querySelector('small')||{}).textContent;return MAP[(l||'').trim()]};
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.xab-big,.xab-mini');if(!t)return;const f=tileFn(t);if(f)f()});
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.xab-big,.xab-mini');if(!t)return;const f=tileFn(t);if(f){e.preventDefault();f()}});
+  /* ---- charts: smooth wavy lines, draw-in from zero, gentle floating wave ---- */
+  const num=s=>(s.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+  const smooth=pts=>{const n=pts.length;if(n<3)return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const dx=[],m=[],t=new Array(n);for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0]||1e-6;m[i]=(pts[i+1][1]-pts[i][1])/dx[i]}
+    t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:2*m[i-1]*m[i]/(m[i-1]+m[i]);
+    let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=' C'+(pts[i][0]+h).toFixed(1)+' '+(pts[i][1]+t[i]*h).toFixed(1)+' '+(pts[i+1][0]-h).toFixed(1)+' '+(pts[i+1][1]-t[i+1]*h).toFixed(1)+' '+pts[i+1][0].toFixed(1)+' '+pts[i+1][1].toFixed(1)}
+    return d};
+  const waveOf=(pts,ph,amp)=>pts.map((p,i)=>[p[0],p[1]+amp*Math.sin(i*.95+ph)]);
+  function addWave(el,pts,ph,close){
+    const mk=a=>smooth(a)+(close?close:'');
+    const d1=mk(pts),d2=mk(waveOf(pts,ph,1.6)),d3=mk(waveOf(pts,ph+Math.PI,1.6));
+    const path=document.createElementNS(NS,'path');
+    for(const a of el.attributes)if(!['points','d'].includes(a.name))path.setAttribute(a.name,a.value);
+    path.setAttribute('d',d1);
+    if(!reduce){
+      const an=document.createElementNS(NS,'animate');
+      an.setAttribute('attributeName','d');an.setAttribute('dur','9s');an.setAttribute('repeatCount','indefinite');
+      an.setAttribute('values',[d1,d2,d1,d3,d1].join(';'));an.setAttribute('calcMode','spline');
+      an.setAttribute('keyTimes','0;.25;.5;.75;1');an.setAttribute('keySplines',Array(4).fill('.45 0 .55 1').join(';'));
+      path.appendChild(an);
+    }
+    el.replaceWith(path);return path;
+  }
+  function draw(el,delay){
+    if(reduce||!el.animate)return;
+    el.setAttribute('pathLength','1');
+    el.style.strokeDasharray='1';
+    const a=el.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1300,delay,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'});
+    a.onfinish=()=>{el.style.strokeDasharray=''};
+  }
+  function fade(el,delay){if(reduce||!el.animate)return;el.animate([{opacity:0},{opacity:1}],{duration:900,delay,easing:'ease-out',fill:'backwards'})}
+  function pop(els,base){if(reduce)return;els.forEach((c,i)=>{if(!c.animate)return;c.style.transformBox='fill-box';c.style.transformOrigin='center';c.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,delay:base+Math.min(i*18,700),easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'})})}
+  function processSvg(svg){
+    if(svg.dataset.wv)return;svg.dataset.wv='1';
+    let li=0;
+    /* xab line chart: polygon (area) + polylines */
+    const poly=[...svg.querySelectorAll(':scope > polyline')],area=svg.querySelector(':scope > polygon');
+    poly.forEach((pl,i)=>{const n=num(pl.getAttribute('points')||'');const pts=[];for(let k=0;k<n.length;k+=2)pts.push([n[k],n[k+1]]);if(pts.length<2)return;const ph=i*1.7;
+      if(i===0&&area){const an=num(area.getAttribute('points')||'');const ap=[];for(let k=0;k<an.length;k+=2)ap.push([an[k],an[k+1]]);}
+      const np=addWave(pl,pts,ph);draw(np,i*160)});
+    if(area){const an=num(area.getAttribute('points')||'');const ap=[];for(let k=0;k<an.length;k+=2)ap.push([an[k],an[k+1]]);
+      if(ap.length>3){const base=ap[0][1],mid=ap.slice(1,-1);const bookPh=poly.length>1?1.7:0;const close=` L${mid[mid.length-1][0]} ${base} L${mid[0][0]} ${base} Z`;
+        const np=addWave(area,mid,bookPh,close);fade(np,500)}}
+    /* overview chart: paths */
+    svg.querySelectorAll(':scope > path').forEach(pa=>{
+      const d=pa.getAttribute('d')||'';if(!/^M[\d.\-]+,[\d.\-]+( L[\d.\-]+,[\d.\-]+)+/.test(d))return;
+      const n=num(d.replace(/[ML]/g,' '));const pts=[];for(let k=0;k<n.length;k+=2)pts.push([n[k],n[k+1]]);
+      const isArea=/Z\s*$/.test(d);
+      if(isArea){const mid=pts.slice(0,-2),base=pts[pts.length-1][1];if(mid.length<2)return;const close=` L${mid[mid.length-1][0]} ${base} L${mid[0][0]} ${base} Z`;const np=addWave(pa,mid,0,close);fade(np,500)}
+      else if(pa.getAttribute('fill')==='none'){if(pts.length<2)return;const ph=li*1.7;li++;const np=addWave(pa,pts,ph);draw(np,li*160)}
+    });
+    if(svg.classList.contains('performance-chart')){const tx=[...svg.querySelectorAll(':scope > text[text-anchor="middle"]')];if(tx.length>5)tx.forEach((t,i)=>{if(i%2===1&&i!==tx.length-1||i===tx.length-2)t.style.display='none'})}
+    pop([...svg.querySelectorAll('circle[r="3.3"],circle[r="4.5"]')],900);
+    /* bars + donut */
+    const rects=[...svg.querySelectorAll('rect[rx]')];
+    if(!reduce)rects.forEach((r,i)=>{if(r.animate)r.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:800,delay:i*70,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'})});
+  }
+  function processMisc(root){
+    if(reduce)return;
+    root.querySelectorAll('.xab-track i:not([data-wv])').forEach((i,k)=>{i.dataset.wv='1';if(i.animate)i.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:900,delay:200+k*80,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'})});
+    root.querySelectorAll('.xab-donut svg circle:nth-of-type(2):not([data-wv])').forEach(c=>{c.dataset.wv='1';const da=c.getAttribute('stroke-dasharray');if(!da||!c.animate)return;const tot=num(da).reduce((a,b)=>a+b,0);const off=parseFloat(c.getAttribute('stroke-dashoffset')||'0');c.animate([{strokeDashoffset:tot},{strokeDashoffset:off}],{duration:1200,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'})});
+    root.querySelectorAll('.stat-spark path:not([data-wv])').forEach((p,k)=>{p.dataset.wv='1';draw(p,k*120)});
+  }
+  function scan(){
+    const page=document.getElementById('page');if(!page)return;
+    page.querySelectorAll('svg.xab-chart,svg.performance-chart').forEach(processSvg);
+    processMisc(page);
+    page.querySelectorAll('.xab-big:not([tabindex]),.xab-mini:not([tabindex])').forEach(t=>{if(tileFn(t)){t.tabIndex=0;t.setAttribute('role','button')}});
+  }
+  let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;scan()})});
+  const pg=document.getElementById('page');if(pg)mo.observe(pg,{childList:true,subtree:true});
+  scan();
+})();
+</script>
+
+<style id="xindus-agreed-ui-2">
+/* Smaller overview stat tiles */
+.overview-stats-grid{gap:10px}
+.overview-stats-grid .stat-card{padding:11px 13px 10px;border-radius:14px;min-height:0}
+.overview-stats-grid .stat-value{font-size:24px;margin:4px 0 2px}
+.overview-stats-grid .stat-foot{font-size:11px;line-height:1.3}
+.overview-stats-grid .stat-ico{width:28px;height:28px;border-radius:9px}
+.overview-stats-grid .stat-spark{opacity:.55;transform:scale(.8);transform-origin:right bottom}
+/* Notification-style attention list */
+.attn2{padding:12px 14px 10px;border-radius:16px}
+.attn2-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.attn2-bell{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#fdecd2;color:#b9770e}
+.attn2-dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff;animation:attnPulse 2s ease-out infinite}
+@keyframes attnPulse{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(229,72,77,.5)}70%,100%{box-shadow:0 0 0 2px #fff,0 0 0 9px rgba(229,72,77,0)}}
+.attn2-head h2{margin:0;font-size:15px;font-weight:650;color:var(--ink)}
+.attn2-head .attention-count{margin-left:auto;padding:3px 10px;font-size:12px}
+.attn2-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.attn2-row{position:relative;display:flex;align-items:center;gap:11px;padding:8px 10px 8px 14px;border:1px solid #e3e9f2;border-radius:11px;background:linear-gradient(180deg,#fdfdff,#f6f8fc);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.attn2-row::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--sev,#1b67a9)}
+.attn2-row:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,49,77,.1);border-color:#cfdaea}
+.attn2-row.sev-amber{--sev:#e0961f}.attn2-row.sev-red{--sev:#e5484d}.attn2-row.sev-blue{--sev:#1b67a9}.attn2-row.sev-green{--sev:#18865f}
+.attn2-ico{flex:0 0 28px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--sev);background:color-mix(in srgb,var(--sev) 13%,#fff)}
+.attn2-main{min-width:0;flex:1;display:grid;gap:1px}
+.attn2-main b{font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attn2-main span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attn2-ship{font-size:11.5px;font-weight:650;color:#6b7a90;background:#eef2f8;border-radius:7px;padding:3px 8px;white-space:nowrap}
+.attn2-age{font-size:11.5px;color:var(--muted);min-width:74px;text-align:right;white-space:nowrap}
+.attn2-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid color-mix(in srgb,var(--sev) 40%,#fff);border-radius:9px;background:color-mix(in srgb,var(--sev) 9%,#fff);color:color-mix(in srgb,var(--sev) 82%,#16233b);font-size:12px;font-weight:700;transition:background .16s,color .16s}
+.attn2-row:hover .attn2-btn,.attn2-btn:hover{background:var(--sev);border-color:var(--sev);color:#fff}
+.attn2-row.extra{display:none}.attn2.expanded .attn2-row.extra{display:flex}
+.attn2-more{display:block;margin:8px auto 0;border:0;background:transparent;color:#1b67a9;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:8px}
+.attn2-more:hover{background:#e8f0fa}
+.attn2-clear{display:flex;align-items:center;gap:8px;color:var(--muted);padding:8px 2px;font-size:13px}
+@media(max-width:700px){.attn2-age,.attn2-ship{display:none}.attn2-btn{padding:6px 9px}}
+body[data-theme="dark"] .attn2-row{background:var(--surface);border-color:var(--line)}
+body[data-theme="dark"] .attn2-main b,body[data-theme="dark"] .attn2-head h2{color:var(--ink)}
+/* Charts (21st.dev gradient-area style): thin lines, soft fill, dots only on hover */
+.performance-chart path[fill="none"],.xab-chart path[fill="none"]{stroke-width:2.2}
+.performance-chart circle[r="3.3"]{opacity:0;transition:opacity .15s}
+.performance-chart g:hover circle[r="3.3"],.performance-chart g:focus-within circle[r="3.3"]{opacity:1}
+.xab-chart circle{opacity:0;transition:opacity .15s;stroke:transparent;stroke-width:16px;paint-order:stroke}
+.xab-chart circle:hover,.xab-chart circle:focus{opacity:1}
+</style>
+<script id="xindus-agreed-ui-2-js">
+(function(){
+  const prev=renderOverview;
+  const A=(n,v)=>v==null?'':` ${n}="${String(v).replace(/"/g,'&quot;')}"`;
+  const attrsOf=b=>{if(!b)return'';let o='';for(const a of b.attributes)if(/^data-/.test(a.name))o+=A(a.name,a.value);return o};
+  const txt=(n,q)=>((n.querySelector(q)||{}).textContent||'').trim();
+  renderOverview=function(){
+    const html=prev();
+    const st=html.indexOf('<section class="attention-panel"');if(st<0)return html;
+    const en=html.indexOf('</section>',st);if(en<0)return html;
+    const doc=new DOMParser().parseFromString(html.slice(st,en+10),'text/html');
+    const rows=[];
+    doc.querySelectorAll('.attention-item').forEach(n=>{
+      const title=txt(n,'h3'),detail=txt(n,'p'),ship=txt(n,'.attention-shipment'),age=txt(n,'.attention-age'),b=n.querySelector('.attention-cta');
+      if(/weight/i.test(title))rows.push({pr:1,sev:'amber',ico:'scale',title:'Weight discrepancy approval',detail,ship,age,label:'Approve weight',at:' data-action="goto-action-center" data-value="Weight Discrepancy"'});
+      else if(/customs|document|hts/i.test(title))rows.push({pr:0,sev:'amber',ico:'file',title:'HTS code approval',detail,ship,age,label:'Approve HTS',at:' data-action="goto-action-center" data-value="HTS Approval"'});
+      else rows.push({pr:5,sev:'blue',ico:'pin',title,detail,ship,age,label:'View step',at:attrsOf(b)});
+    });
+    doc.querySelectorAll('.attention-extra').forEach(n=>{
+      const full=txt(n,'.attention-extra-title'),parts=full.split('·'),title=parts[0].trim(),ship=(parts[1]||'').trim(),detail=txt(n,'p'),b=n.querySelector('button');
+      if(/reship/i.test(title))rows.push({pr:2,sev:'amber',ico:'refresh',title:'Reship or discard request',detail:'Decide within 7 days · itemised live quote required',ship,age:'',label:'Reship / discard',at:' data-action="goto-reship"'});
+      else if(/delivery attempt/i.test(title))rows.push({pr:3,sev:'red',ico:'truck',title:'Delivery attempt failed',detail:'Check the carrier reason and collection instructions',ship,age:'',label:'Track shipment',at:` data-action="track-shipment" data-id="${ship}"`});
+      else if(/claim approved/i.test(title))rows.push({pr:6,sev:'green',ico:'check',title:'Claim approved',detail:'Review the next settlement update',ship,age:'',label:'View claim',at:attrsOf(b)});
+      else if(/hub hold/i.test(title))rows.push({pr:4,sev:'amber',ico:'clock',title:'Origin hub hold',detail:detail.split('·').slice(0,2).join('·').trim(),ship,age:'',label:'Track shipment',at:attrsOf(b)});
+      else rows.push({pr:4,sev:'red',ico:'alert',title,detail,ship,age:'',label:'Open',at:attrsOf(b)});
+    });
+    rows.sort((x,y)=>x.pr-y.pr);
+    const count=(Number(txt(doc,'.attention-count b'))||rows.length),SHOW=4;
+    const row=(r,i)=>`<li class="attn2-row sev-${r.sev}${i>=SHOW?' extra':''}"><span class="attn2-ico">${icon(r.ico,15)}</span><div class="attn2-main"><b>${esc(r.title)}</b><span>${esc(r.detail)}</span></div>${r.ship?`<span class="attn2-ship">${esc(r.ship)}</span>`:''}<span class="attn2-age">${esc(r.age)}</span><button class="attn2-btn"${r.at}>${esc(r.label)} ${icon('arrow',11)}</button></li>`;
+    const panel=`<section class="attention-panel attn2" aria-labelledby="attentionHeading"><div class="attn2-head"><span class="attn2-bell">${icon('bell',16)}${rows.length?'<i class="attn2-dot"></i>':''}</span><h2 id="attentionHeading">Needs your attention</h2><span class="attention-count"><b>${count}</b> to review</span></div>${rows.length?`<ul class="attn2-list">${rows.map(row).join('')}</ul>${rows.length>SHOW?`<button class="attn2-more" type="button" data-attn-more>Show all ${rows.length}</button>`:''}`:`<div class="attn2-clear">${icon('check',16)} You're all caught up</div>`}</section>`;
+    return html.slice(0,st)+panel+html.slice(en+10);
+  };
+  document.addEventListener('click',e=>{
+    const m=e.target.closest&&e.target.closest('[data-attn-more]');
+    if(m){const p=m.closest('.attn2');const x=p.classList.toggle('expanded');m.textContent=x?'Show less':'Show all '+p.querySelectorAll('.attn2-row').length;return}
+    const r=e.target.closest&&e.target.closest('.attn2-row');
+    if(r&&!e.target.closest('button')){const b=r.querySelector('.attn2-btn');if(b)b.click()}
+  });
+})();
+</script>
+
+<style id="xindus-final-polish">
+/* ===== Final polish: tech-forward feel, tabular numerals, complete dark mode ===== */
+.stat-value,.xab-big b,.xab-mini b,.finance-large-value,.credit-value,td,.attention-count b,.attn2-ship{font-variant-numeric:tabular-nums}
+.stat-value,.xab-big b{letter-spacing:-.02em}
+.overview-stats-grid .stat-card,.xab-big,.xab-mini,.attn2-row{will-change:transform}
+body:not([data-theme="dark"]) .overview-stats-grid .stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,49,77,.12)}
+.overview-stats-grid .stat-card{transition:transform .2s ease,box-shadow .2s ease}
+
+/* ---- Dark mode: "control tower" look ---- */
+body[data-theme="dark"]{--ink:#eef3f9;--ink-2:#d6dfe9;--muted:#a3b0bf;--muted-2:#8794a4;--canvas:#0c141e;--surface:#142030;--surface-2:#1a2a3c;--line:#243447;--line-strong:#33475c;--brand-soft:#16283c;--purple:#b7a4f3;--purple-bg:#2a2450;--accent-dk:#6db4ff}
+body[data-theme="dark"] .page,body[data-theme="dark"] .main{background:radial-gradient(1200px 500px at 70% -10%,rgba(62,130,220,.13),transparent 60%),var(--canvas)}
+body[data-theme="dark"] .card,body[data-theme="dark"] .panel,body[data-theme="dark"] .card.panel,body[data-theme="dark"] .metric-box,body[data-theme="dark"] .module-tile,
+body[data-theme="dark"] .shipment-section,body[data-theme="dark"] .pad,body[data-theme="dark"] .weight-case,body[data-theme="dark"] .credit-meter-panel,
+body[data-theme="dark"] .chart-card,body[data-theme="dark"] .stat-card,body[data-theme="dark"] .xab-big,body[data-theme="dark"] .xab-card,body[data-theme="dark"] .xab-mini,
+body[data-theme="dark"] .attention-panel,body[data-theme="dark"] .attention-item,body[data-theme="dark"] .attention-extra{background:linear-gradient(180deg,var(--surface-2),var(--surface))!important;border-color:var(--line)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,0,.28)!important}
+body[data-theme="dark"] .overview-metrics-shell{background:rgba(20,32,48,.55)!important;border-color:var(--line)!important}
+body[data-theme="dark"] .shipment-section-head,body[data-theme="dark"] .shipment-subsection,body[data-theme="dark"] .shipment-box-head,body[data-theme="dark"] .shipment-box-foot,
+body[data-theme="dark"] .shipment-create-tabs,body[data-theme="dark"] .shipment-locked-address,body[data-theme="dark"] .notice-inline,body[data-theme="dark"] .stage-note,
+body[data-theme="dark"] .shipment-total-value,body[data-theme="dark"] .volume-pill,body[data-theme="dark"] .option-tag,body[data-theme="dark"] .photo-ico,body[data-theme="dark"] .lock-ico,
+body[data-theme="dark"] .claim-step.done,body[data-theme="dark"] .insight-ico,body[data-theme="dark"] .attn2-ship,body[data-theme="dark"] .count{background:var(--surface-2)!important;border-color:var(--line)!important;color:var(--ink-2)!important}
+body[data-theme="dark"] .shipment-rule-note,body[data-theme="dark"] .case-tag.info{background:rgba(70,140,230,.14)!important;border-color:rgba(109,180,255,.35)!important;color:#bcdcff!important}
+body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea,body[data-theme="dark"] .tiny-input,body[data-theme="dark"] .wide-input,
+body[data-theme="dark"] .mini-action,body[data-theme="dark"] .avatar,body[data-theme="dark"] .country-flag,body[data-theme="dark"] .mobile-menu,body[data-theme="dark"] .range-btn,
+body[data-theme="dark"] .xab-ctrl select{background:var(--surface-2)!important;border-color:var(--line-strong)!important;color:var(--ink)!important}
+body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::placeholder{color:var(--muted-2)}
+body[data-theme="dark"] .range-btn.active,body[data-theme="dark"] .xab-pill.on{background:rgba(109,180,255,.16)!important;color:#bcdcff!important}
+body[data-theme="dark"] .mini-action:hover{background:#27405c!important}
+/* status chips + icon tiles: translucent tints, readable text */
+body[data-theme="dark"] .status{border-color:transparent!important}
+body[data-theme="dark"] .status.gray{background:rgba(163,176,191,.16)!important;color:#d0d9e3!important}
+body[data-theme="dark"] .status.green{background:rgba(52,199,120,.16)!important;color:#7fe2ac!important}
+body[data-theme="dark"] .status.blue{background:rgba(90,160,255,.17)!important;color:#a9d0ff!important}
+body[data-theme="dark"] .status.amber{background:rgba(245,166,35,.17)!important;color:#ffcd7a!important}
+body[data-theme="dark"] .status.red{background:rgba(255,99,99,.17)!important;color:#ffa7a7!important}
+body[data-theme="dark"] .status.purple{background:rgba(160,130,255,.18)!important;color:#d3c6ff!important}
+body[data-theme="dark"] .stat-ico,body[data-theme="dark"] .settings-icon,body[data-theme="dark"] .xab-ico{background:rgba(160,130,255,.16)!important;color:#cdbfff!important}
+body[data-theme="dark"] .stat-ico.blue,body[data-theme="dark"] .settings-icon.blue,body[data-theme="dark"] .xab-ico.blue{background:rgba(90,160,255,.17)!important;color:#a9d0ff!important}
+body[data-theme="dark"] .stat-ico.green,body[data-theme="dark"] .settings-icon.green,body[data-theme="dark"] .xab-ico.green{background:rgba(52,199,120,.16)!important;color:#7fe2ac!important}
+body[data-theme="dark"] .stat-ico.amber,body[data-theme="dark"] .settings-icon.amber,body[data-theme="dark"] .xab-ico.amber{background:rgba(245,166,35,.17)!important;color:#ffcd7a!important}
+body[data-theme="dark"] .settings-icon.red{background:rgba(255,99,99,.17)!important;color:#ffa7a7!important}
+/* text accents that were too dark on dark surfaces */
+body[data-theme="dark"] .eyebrow,body[data-theme="dark"] .xab-eyebrow,body[data-theme="dark"] .section-kicker{color:#8cc4ff!important}
+body[data-theme="dark"] .xab-eyebrow{color:#c3b4f7!important}
+body[data-theme="dark"] .finance-tab.active,body[data-theme="dark"] .attn2-more,body[data-theme="dark"] .text-link,body[data-theme="dark"] .id-link{color:#8cc4ff!important}
+body[data-theme="dark"] .finance-tab.active{background:rgba(109,180,255,.16)!important}
+body[data-theme="dark"] .attn2-more:hover{background:rgba(109,180,255,.12)}
+body[data-theme="dark"] .stat-foot,body[data-theme="dark"] .card-sub,body[data-theme="dark"] .muted,body[data-theme="dark"] small{color:var(--muted)}
+body[data-theme="dark"] .stat-card .stat-label,body[data-theme="dark"] .stat-card .stat-value{color:var(--ink)!important}
+body[data-theme="dark"] .card-title,body[data-theme="dark"] td,body[data-theme="dark"] h2,body[data-theme="dark"] h3,body[data-theme="dark"] .attn2-main b,body[data-theme="dark"] .attn2-head h2{color:var(--ink)}
+body[data-theme="dark"] .attn2-main span,body[data-theme="dark"] .attn2-age{color:var(--muted)}
+body[data-theme="dark"] .attn2-row{background:linear-gradient(180deg,#1b2b3e,#16263a)!important;border-color:var(--line)!important}
+body[data-theme="dark"] .attn2-bell{background:rgba(245,166,35,.16);color:#ffcd7a}
+body[data-theme="dark"] .attn2-dot{box-shadow:0 0 0 2px var(--surface)}
+body[data-theme="dark"] .attn2-row .attn2-btn{background:color-mix(in srgb,var(--sev) 20%,transparent);border-color:color-mix(in srgb,var(--sev) 55%,transparent);color:#fff}
+body[data-theme="dark"] .attn2-row:hover .attn2-btn{background:var(--sev)}
+body[data-theme="dark"] .attn2-ico{background:color-mix(in srgb,var(--sev) 20%,transparent)}
+body[data-theme="dark"] .attn2-row.sev-blue{--sev:#4c9aff}body[data-theme="dark"] .attn2-row.sev-amber{--sev:#f0a93a}body[data-theme="dark"] .attn2-row.sev-red{--sev:#ff6b6b}body[data-theme="dark"] .attn2-row.sev-green{--sev:#3ecf8e}
+body[data-theme="dark"] .performance-chart text,body[data-theme="dark"] .xab-chart text{fill:var(--muted)}
+body[data-theme="dark"] .weight-case-title,body[data-theme="dark"] .weight-case-sub,body[data-theme="dark"] .weight-case b{color:inherit}
+body[data-theme="dark"] .xab-chart .xab-ink,body[data-theme="dark"] table th{color:var(--muted)}
+body[data-theme="dark"] tbody tr{border-color:var(--line)}
+body[data-theme="dark"] label,body[data-theme="dark"] .shipment-subsection-title{color:var(--ink-2)!important}
+body[data-theme="dark"] .shipment-total-value b,body[data-theme="dark"] .shipment-box-foot button,body[data-theme="dark"] .shipment-section button.link{color:#8cc4ff!important}
+body[data-theme="dark"] .xab-big:hover,body[data-theme="dark"] .xab-mini:hover,body[data-theme="dark"] .attn2-row:hover{box-shadow:0 0 0 1px rgba(109,180,255,.35),0 14px 30px rgba(0,0,0,.4)!important;border-color:rgba(109,180,255,.4)!important}
+</style>
+<script id="xindus-settings-detail-fix">
+/* Settings cards previously called a function that did not exist; give them a proper detail dialog */
+window.openSettingDetail=function(id){
+  const card=[...document.querySelectorAll('[data-action="settings-detail"]')].find(b=>b.dataset.id===id);
+  const desc=card?((card.querySelector('small,p,span:last-child')||{}).textContent||'').trim():'';
+  const text=card?card.textContent.replace(/\s+/g,' ').trim():id;
+  const d=desc&&desc!==id?desc:text.replace(id,'').trim();
+  openModal(id,'Settings',`<p style="margin:0 0 12px;color:var(--muted)">${esc(d||'Manage this part of your account.')}</p><div class="notice-inline" style="padding:12px 14px;border:1px solid var(--line);border-radius:12px">This section opens here in the live portal. In this preview you can review the options available, but changes are not saved.</div>`,`<button class="btn" data-action="close-modal">Close</button>`);
+};
+</script>
+
+<style id="xindus-neon-hover">
+/* Neon light travels around the border of every floating tile on hover (Gemini palette) */
+@property --na{syntax:"<angle>";initial-value:0deg;inherits:false}
+.stat-card,.xab-big,.xab-mini,.attn2-row,.finance-shortcut,.settings-card,.weight-option,.attention-item,.attention-extra{position:relative}
+.stat-card::after,.xab-big::after,.xab-mini::after,.attn2-row::after,.finance-shortcut::after,.settings-card::after,.weight-option::after,.attention-item::after,.attention-extra::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s ease;
+  background:conic-gradient(from var(--na),transparent 0 28%,#4285F4 42%,#9B72CB 56%,#D96570 70%,#F9AB00 84%,#34A853 96%,#fff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 6px rgba(130,150,255,.7));animation:naSpin 1.8s linear infinite;animation-play-state:paused}
+.stat-card:hover::after,.xab-big:hover::after,.xab-mini:hover::after,.attn2-row:hover::after,.finance-shortcut:hover::after,.settings-card:hover::after,.weight-option:hover::after,.attention-item:hover::after,.attention-extra:hover::after,
+.stat-card:focus-visible::after,.xab-big:focus-visible::after,.xab-mini:focus-visible::after,.attn2-row:focus-within::after,.settings-card:focus-visible::after,.finance-shortcut:focus-visible::after{opacity:1;animation-play-state:running}
+@keyframes naSpin{to{--na:360deg}}
+/* stat tiles float in dark mode too */
+.overview-stats-grid .stat-card:hover{transform:translateY(-3px)}
+@media(hover:none){.stat-card::after,.xab-big::after,.xab-mini::after,.attn2-row::after,.finance-shortcut::after,.settings-card::after,.weight-option::after{display:none}}
+@media(prefers-reduced-motion:reduce){.stat-card::after,.xab-big::after,.xab-mini::after,.attn2-row::after,.finance-shortcut::after,.settings-card::after,.weight-option::after{animation:none}}
+</style>
 </body>
 </html>
 
